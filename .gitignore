@@ -1,0 +1,16 @@
+# 发布包与本地产物（ZIP 请在 GitHub Releases 下载或运行构建脚本复现）
+module/*.zip
+module/*.zip.sha256
+
+# 运行态文件
+module/marble_coloros17_nfc_fix/status.txt
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# 编辑器与系统文件
+.DS_Store
+Thumbs.db
+*.swp

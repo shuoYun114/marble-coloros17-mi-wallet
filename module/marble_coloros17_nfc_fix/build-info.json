@@ -1,0 +1,22 @@
+{
+  "author": "烁云辉霞",
+  "baseline_sha256": {
+    "libnfc-mtp-SN100.conf": "844b02f11e162225f10004d68b63a53ac950e53427e147694e005f23f000fd92",
+    "libnfc-mtp-SN100.conf_crc": "09f6905c7081d60fb248b6f321c1dbc9674d6faf6050f4cd388995533cd3d9c2"
+  },
+  "crc32_le": "95ca999f",
+  "files": {
+    "README.md": "4a5465b0983e09e5005b5914ec10a7bbcd0676db3550aae7f257b338989faceb",
+    "action.sh": "d107339e6e12d625a759fa1686ea29f402c5f8216cbb660415ab1a5ec2d56af2",
+    "common.sh": "f025e539b6acd39f15b823043e967eb5c12b00d7c0dc111342c3d4bd58aec0ae",
+    "customize.sh": "180a770554ffe1bcf0677cdc8404a32f22e205503d29c1965beaf434f3d03388",
+    "module.prop": "74008110468a9bf8f33026f8ab2ff84f3b00e21cb9ecca6e0a357b68050e237a",
+    "service.sh": "129d3d4ba074d0febc994655bac1cf114f103e02e57f6fee0385124197bc5d70",
+    "system/vendor/etc/libnfc-mtp-SN100.conf": "9ca3025c35277c5282a751333998469b2dd101c9060fa4dcaf12246422eb3dfa",
+    "system/vendor/etc/libnfc-mtp-SN100.conf_crc": "d00c575be947bc473468df93f14031769b12a0c2dddd80c4250c091c67b888fa",
+    "uninstall.sh": "b02fb036dd0cf2303c46e76feb1dd7dff1cd4484f383b6f1212220b464d0d6d5",
+    "verify.sh": "0677b4ee10ed7eeba6fffaf7a26867e572f20abfb564649efb8ea724b3fc8a8e"
+  },
+  "id": "marble_coloros17_nfc_fix",
+  "version": "1.0.0"
+}

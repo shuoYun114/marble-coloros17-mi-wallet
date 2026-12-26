@@ -1,0 +1,6 @@
+id=marble_coloros17_nfc_fix
+name=marble ColorOS 17 小米钱包及刷卡 NFC 修复
+version=1.0.0
+versionCode=1
+author=烁云辉霞
+description=为 marble 的 ColorOS 17 系统提供小米钱包及刷卡 NFC 稳定性修复：恢复 SN100T eSE 默认硬件路由、开启 NFCEE 异常恢复重启射频发现、同步重算 CRC32、关闭误开的 Type B 监听并加固 eSE 路由防漂移。仅修 NFC 配置，不动应用与公交卡数据。
