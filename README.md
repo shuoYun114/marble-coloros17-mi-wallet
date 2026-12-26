@@ -36,19 +36,21 @@
 
 ---
 
-## 直接使用 NFC 稳定性修复模块
+## Release 下载与使用
 
-如果你的 `marble` ColorOS 17 系统已经内置了小米钱包及刷卡环境，只需要修复刷卡偶发失灵：
+前往 [Releases](https://github.com/shuoYun114/marble-coloros17-mi-wallet/releases) 获取全部安装包及同名 `.sha256` 校验文件：
 
-1. 前往 [Releases](https://github.com/shuoYun114/marble-coloros17-mi-wallet/releases) 下载 `marble_coloros17_nfc_fix-v1.0.0.zip` 与 `.sha256` 并核对摘要。
-2. 在 Magisk / KernelSU / APatch 刷入后重启，平时无需每次手动点「执行」。
-3. 需要核验时点击模块的「执行」或运行：
+- `syhx_wallet_restore-v1.0.5.zip`：完整小米钱包整合恢复模块（内置合并 LSPosed 模块、原版应用与依赖、双击电源键兼容与只读验收脚本）。
+- `wallet-compat.apk`：独立合并版 LSPosed 模块（「小米钱包兼容 · 烁云辉霞」），作用域为系统框架（`android`）、小米账号（`com.xiaomi.account`）、智能卡（`com.miui.tsmclient`）。
+- `marble_coloros17_nfc_fix-v1.0.0.zip`：`NFC` 稳定性修复模块，适用于已内置小米钱包及刷卡环境的 `marble` ColorOS 17 系统：
+  1. 在 Magisk / KernelSU / APatch 刷入后重启，平时无需每次手动点「执行」。
+  2. 需要核验时点击模块的「执行」或运行：
 
-   ```sh
-   sh /data/adb/modules/marble_coloros17_nfc_fix/verify.sh
-   ```
+     ```sh
+     sh /data/adb/modules/marble_coloros17_nfc_fix/verify.sh
+     ```
 
-   输出 `RESULT PASS` 即为全部通过。
+     输出 `RESULT PASS` 即为全部通过。
 
 ---
 
