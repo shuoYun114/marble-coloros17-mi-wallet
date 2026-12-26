@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Author: 烁云辉霞 -->
+<resources>
+    <string-array name="xposed_scope">
+        <item>com.xiaomi.account</item>
+    </string-array>
+</resources>

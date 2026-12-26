@@ -1,0 +1,37 @@
+{
+  "author": "烁云辉霞",
+  "version": "1.0.5",
+  "hook_sources": {
+    "account": 113,
+    "tsm": 26
+  },
+  "fresh_flash_device_tested": false,
+  "candidate_device_tested": false,
+  "optimizations": [
+    "idempotent_allowlist",
+    "settings_initialized_once",
+    "independent_adapter_initialization",
+    "installed_apk_preflight"
+  ],
+  "files": {
+    "action.sh": "c70a980e21a37513f2b297f26583c9ab1c152847399e7ab03a38b6dca0949c83",
+    "common.sh": "7786a1b226223e34cdd07ad03109f730fd862eef2ae5314be08a3599793d7a57",
+    "customize.sh": "7a54122394060d3ee1e0453734827f621d90e8ae4846e5b8d457b4a236676479",
+    "module.prop": "7b1881b5a39b82dd65b920801f7c4752df47dc1a45ab7c1211abd6c8cba92555",
+    "payload/MINextpay.apk": "a32703114cee0fb25cca347539323d030e260fcf22ac4ea8fa972b37c295f124",
+    "payload/MiPayWallet.apk": "4f5b8ecfb544fc6e1927c3a14692770929ece978c69f4b209a2a0307ff47ca08",
+    "payload/MIUIXiaomiAccount.apk": "aa8e16d710097e7e513433c7ba37191d09e454b5fe26d6a3721d3c906343609e",
+    "payload/tsm-system/etc/permissions/privapp-permissions-syhx-tsm.xml": "f7ba8e1639747c1c1cdb94624ee7891c21e156832e9014cf64acd789aa168967",
+    "payload/tsm-system/priv-app/SyhxMiuiTSM/MITSMClient.apk": "b54d9c4594a9b586fccbda23d88084f59e5f06e61d44946b604087991c8bb7f2",
+    "payload/wallet-compat.apk": "594cb190506cea31ec0e44f9309d5d4ed4d1ef67a17849ed64d4a8f03176ff3e",
+    "post-fs-data.sh": "be78424525707e6381f046733376385a1b2b498a49c900d96bcc9b9a0c33717b",
+    "README.md": "529f1a2d0dbbd9c65ad4688b4c7e070d970e40b7d3eb7d1878ba69dc6b952620",
+    "service.sh": "7320adcffce1039bf6ceb36eedd66ab4fb39fd0d5fb2d00566476396966b7a5c",
+    "system/system_ext/app/miuisystem/miuisystem.apk": "d1097f6834b1184fb9e1a96f7c14e40e59af6fd1a593b28e3349979e2723716e",
+    "system/system_ext/priv-app/RtMiCloudSDK/RtMiCloudSDK.apk": "e45a698ec842bdc27bc62041141638d15ad20b599d17c43001fcc16b7d9336fd",
+    "system/vendor/bin/mlipayd@1.1": "f899aa6c749cda13388174782835115992c60f6fe20d50c919197a2945b43e57",
+    "system/vendor/lib64/libmlipay@1.1.so": "d6395a4d3f002f0bf8f198df466070d3eea74fb9772513f5e337f9f00f18ba41",
+    "uninstall.sh": "19ebb545d4c7de4249982be73f8a136eb779b5399a4cffed5e18bc65d7ee5189",
+    "verify.sh": "7355594e3e9364d1cabc7f158ccc8a6bdb53d2901704fa0a71897329f8076c15"
+  }
+}

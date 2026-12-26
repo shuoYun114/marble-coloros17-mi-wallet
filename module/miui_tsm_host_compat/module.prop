@@ -1,0 +1,6 @@
+id=miui_tsm_host_compat
+name=小米智能卡宿主兼容 · 烁云辉霞
+version=1.0.0
+versionCode=1
+author=烁云辉霞
+description=Deploys the pinned original TSM as a separate-UID privileged component, using the host eSE permission and normal Package Manager updates.

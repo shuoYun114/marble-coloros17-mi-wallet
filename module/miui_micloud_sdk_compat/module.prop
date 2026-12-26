@@ -1,0 +1,6 @@
+id=miui_micloud_sdk_compat
+name=MIUI MiCloud SDK Shared Library
+version=1.0.0
+versionCode=1
+author=烁云辉霞
+description=Mounts the original Xiaomi MiCloud SDK library APK for Xiaomi account dependency checks; changes no permissions, UID, or NFC routing.

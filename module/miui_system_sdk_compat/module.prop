@@ -1,0 +1,6 @@
+id=miui_system_sdk_compat
+name=MIUI System SDK Shared Library
+version=1.0.0
+versionCode=1
+author=烁云辉霞
+description=Mounts the original com.miui.system shared-library APK required by the MiCloud SDK resource loader.

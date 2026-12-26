@@ -1,57 +1,60 @@
-# marble-coloros17-nfc-fix
+# marble-coloros17-mi-wallet
 
-为 **Redmi Note 12 Turbo (`marble`) 的 ColorOS 17 系统**提供小米钱包及刷卡所需的 NFC 稳定性修复模块，支持 **Magisk / KernelSU / APatch**。
+为 **Redmi Note 12 Turbo (`marble`) 的 ColorOS 17（Android API 37）系统**提供小米钱包及刷卡的完整开源兼容方案，包含系统/账号/智能卡 Hook 源码、Magisk / KernelSU / APatch 模块脚本、ROM 内置集成资料以及 NFC 稳定性修复模块。
 
-## 问题背景
+> **开源边界声明**：本仓库仅开源兼容方案的**源代码、脚本、权限配置、文档、差异样本与离线测试**，**不包含**任何刷机包、系统镜像、原厂应用 APK、原生库（`.so` / `mlipayd`）、框架 DEX/JAR 或签名私钥。
 
-在 `marble` 的 ColorOS 17 系统中使用小米钱包及公交/地铁刷卡时，可能出现“首刷成功、后续多次刷卡闸机与手机均无响应”。排查后定位到以下配置问题：
+---
 
-1. `/vendor/etc/libnfc-mtp-SN100.conf` 中 6 项默认路由指向了 `0x02`（UICC/SIM1），且 `NXP_RESTART_RF_FOR_NFCEE_RECOVERY` 为 `0`（NFCEE 异常恢复后不重启射频发现）。
-2. ColorOS 框架读取 `global:listenMask`（默认 `7` = A\|B\|F），忽略了 `marble` 的 `ro.vendor.nfc.listen_mode.disable_tech_b=1`，导致开启了 `NFC_B_PASSIVE_LISTEN_MODE`，在读卡器轮询时容易被按 Type B (`0x81`) 误激活。
-3. 默认初始化中 `nfc_multise_active_by_user` 为 `0` 且缺少默认支付组件兜底，存在路由漂移风险。
+## 方案组成
 
-## 修复内容
+| 模块 / 目录 | 说明 |
+| --- | --- |
+| [`hook/wallet-all-in-one/`](hook/wallet-all-in-one/) | **合并版 LSPosed Hook（v1.0.3，推荐）**：统一包含系统扫描隔离、账号框架兼容、TSM 设备标识/路由/隐私声明页与双击电源键换卡适配 |
+| [`hook/account-framework-compat/`](hook/account-framework-compat/) | 原独立小米账号框架兼容 Hook 源码与说明 |
+| [`hook/tsm-isolated-install/`](hook/tsm-isolated-install/) | 原独立智能卡独立 UID 安装与适配 Hook 源码与说明 |
+| [`hook/common/`](hook/common/) | 公共 `HexCompatV2` 适配源码（替代已移除的两个 `HexEncoding` 调用） |
+| [`module/syhx_wallet_restore/`](module/syhx_wallet_restore/) | **完整小米钱包整合恢复模块（v1.0.5）**脚本、配置模板与只读验收工具（构建时需自备原厂 APK 与 SDK/vendor 依赖） |
+| [`module/marble_coloros17_nfc_fix/`](module/marble_coloros17_nfc_fix/) | **NFC 稳定性修复模块（v1.0.0）**，可直接刷入，修复 SN100 默认路由、NFCEE 异常恢复重启射频、Type B 误激活监听与 eSE 路由防漂移（Release 提供直刷包） |
+| [`module/miui_*_compat/`](module/) | 早期拆分的四个独立兼容模块脚本与权限 XML（`micloud_sdk` / `mlipay_vendor` / `system_sdk` / `tsm_host`） |
+| [`rom-integration/`](rom-integration/) | ROM 开发者内置集成指南（v1.0.5）、配置模板、特权权限白名单、双向 NFC 验收表与只读采集脚本 |
+| [`tools/`](tools/) | 全部构建、打包、框架 Hex 适配、UI/NFC 诊断与离线单元测试脚本 |
+| [`baseline/sn100-nfc/`](baseline/sn100-nfc/) | 公开 SN100 NFC 配置样本与 CRC32 校验，用于可复现补丁构建与差异核验 |
 
-- **Systemless 覆盖 `/vendor/etc/libnfc-mtp-SN100.conf` 并同步重算 `_crc`**：保留原有注释、换行与专有项，精确修改 7 行：
+---
 
-  | 配置项 | 原值 | 修复值 | 说明 |
-  | --- | --- | --- | --- |
-  | `DEFAULT_AID_ROUTE` | `0x02` | `0x01` | 默认 AID 路由指向 eSE |
-  | `DEFAULT_ISODEP_ROUTE` | `0x02` | `0x01` | ISO-DEP 协议路由指向 eSE |
-  | `DEFAULT_MIFARE_CLT_ROUTE` | `0x02` | `0x01` | MIFARE 路由指向 eSE |
-  | `DEFAULT_FELICA_CLT_ROUTE` | `0x02` | `0x01` | FeliCa 路由指向 eSE |
-  | `DEFAULT_SYS_CODE_ROUTE` | `0x02` | `0x00` | System Code 路由指向 Host |
-  | `DEFAULT_OFFHOST_ROUTE` | `0x02` | `0x01` | 默认 Off-Host 路由指向 eSE |
-  | `NXP_RESTART_RF_FOR_NFCEE_RECOVERY` | `0` | `1` | NFCEE 异常恢复后重启射频发现 |
+## 核心技术思路
 
-  同步生成匹配的 4 字节小端 IEEE CRC32 文件 `libnfc-mtp-SN100.conf_crc`（`95ca999f`），并在安装时显式设置 SELinux 标签：`u:object_r:vendor_file:s0` 与 `u:object_r:vendor_configs_file:s0`。
+1. **原版智能卡独立 UID 安装与权限映射**（`IsolationEntry.java`）：仅针对 `com.miui.tsmclient` 且签名与 SHA-256 精确匹配的原版 APK，在 Package Manager 扫描前清除 `android.uid.nfc` 共享 UID 声明，并追加宿主等价的 `com.oplus.permission.ACCESS_ESE` 权限请求，避免破坏原版字节与小米签名；配合 `privapp-permissions-syhx-tsm.xml` 授予必要特权权限。
+2. **账号与框架兼容**（`FrameworkEntry.java` + `HexCompatV2.java`）：仅在 `com.xiaomi.account` 进程注入兼容类；`miui.sedc` 缺失时安全报告硬件签名不支持，缺省 MIUI Telephony / Intent 接口回退至原生实现。
+3. **智能卡运行时适配**（`NfcRouteCompat.java` / `DeviceIdentityCompat.java` / `ConsentActivity.java`）：根据真实 `nfc_multise_active` 返回 eSE 路由状态；仅在宿主缺少 `getVAID` 且原设备标识为空时走系统权限控制的真实 IMEI 回退（日志不打印标识值）；原生页面承接缺失的隐私声明入口。
+4. **双击电源键换卡适配**（`PowerShortcutCompat.java`）：适配 Oplus `PhoneWindowManagerExtImpl` 多击逻辑，保留亮屏与熄屏/锁屏双击打开换卡页，不改变单击/三击/长按行为。
+5. **eSE 白名单与 NFC 稳定性加固**（`syhx_wallet_restore` + `marble_coloros17_nfc_fix`）：
+   - 在 `/data/vendor/secure_element/oplus_smartcard_access_list.conf` 的 `[ESE_WHITELIST_APP]` 中仅写入 `com.miui.tsmclient=true`（保留其它项并先备份）。
+   - 修复 `/vendor/etc/libnfc-mtp-SN100.conf` 中 6 项默认路由（5 项指向 eSE `0x01`，System Code 指向 Host `0x00`），开启 `NXP_RESTART_RF_FOR_NFCEE_RECOVERY=1`，重算 4 字节小端 CRC32（`95ca999f`），安装时显式设置 `vendor_file` / `vendor_configs_file` SELinux 标签。
+   - 开机将 `global:listenMask` 设为 `5`（保留 A + F，关闭误开的 Type B 被动监听）；仅当默认支付组件为空且存在 `io.mitsuha.wallet.consent` 时补齐默认支付，并确保 `nfc_multise_active=Embedded SE`、`nfc_multise_active_by_user=1`。
 
-- **关闭误开的 Type B 被动监听**：开机后首次备份 `global:listenMask` 并设为 `5`（保留 A + F，关闭 B）；仅在首次修改且确认 NFC 已开启时温和刷新一次 NFC 栈。
-- **eSE 路由防漂移加固**：默认支付组件为空且存在 `io.mitsuha.wallet.consent` 时自动补齐（不覆盖用户已选的其他支付应用）；仅当默认支付为内置钱包时确保 `nfc_multise_active=Embedded SE` 且 `nfc_multise_active_by_user=1`。
-- **只读验收与安全回退**：内置 `verify.sh` / `action.sh` 支持管理器一键只读验收；卸载重启时自动恢复首次备份的 `listenMask` 与 `nfc_multise_active_by_user`，不卸载应用、不清除数据、不退卡、不移卡、不修改 eSE 白名单。
+---
 
-## 安装与验收
+## 直接使用 NFC 稳定性修复模块
 
-1. 前往 [Releases](https://github.com/shuoYun114/marble-coloros17-nfc-fix/releases) 下载 `marble_coloros17_nfc_fix-v1.0.0.zip` 与 `.sha256` 并核对摘要。
-2. 在 Magisk / KernelSU / APatch 管理器中刷入模块并重启手机。
-   - **平时使用无需每次重启手动点「执行」**，开机后会自动生效。
-3. 如需确认修复状态，可在管理器点击该模块的「执行」，或在 Root 终端运行：
+如果你的 `marble` ColorOS 17 系统已经内置了小米钱包及刷卡环境，只需要修复刷卡偶发失灵：
+
+1. 前往 [Releases](https://github.com/shuoYun114/marble-coloros17-mi-wallet/releases) 下载 `marble_coloros17_nfc_fix-v1.0.0.zip` 与 `.sha256` 并核对摘要。
+2. 在 Magisk / KernelSU / APatch 刷入后重启，平时无需每次手动点「执行」。
+3. 需要核验时点击模块的「执行」或运行：
 
    ```sh
    sh /data/adb/modules/marble_coloros17_nfc_fix/verify.sh
    ```
 
-   输出 `RESULT PASS` 表示配置挂载、CRC32、`techMask=5`、无 Type B 被动监听、硬件路由与 eSE 白名单均符合预期。
+   输出 `RESULT PASS` 即为全部通过。
 
-更详细的模块说明、状态码和回退方法见 [module/marble_coloros17_nfc_fix/README.md](module/marble_coloros17_nfc_fix/README.md)。
+---
 
-## 验证状态
+## 本地构建与测试
 
-- 离线构建与单元测试：`python3 -m unittest tools/test_nfc_fix.py -v`（33 项全部通过）。
-- 真机只读验收：已在 `marble` 的 ColorOS 17 设备完成安装并重启验收，23 项检查全部 `PASS`（`RESULT PASS`）。
-- 闸机长期稳定性：仍待更多地铁/公交场景持续验证。
-
-## 本地复现构建
+### 1. NFC 稳定性修复模块（零外部依赖，开箱可复现）
 
 ```sh
 python3 tools/build_nfc_fix.py
@@ -59,17 +62,32 @@ python3 -m unittest tools/test_nfc_fix.py -v
 (cd module && sha256sum -c marble_coloros17_nfc_fix-v1.0.0.zip.sha256)
 ```
 
-## 目录结构
+### 2. 完整钱包恢复模块 / 合并 Hook（需自备本地输入）
 
-```text
-baseline/sn100-nfc/                SN100 原始配置样本与校验文件（用于可复现构建与差异核验）
-module/marble_coloros17_nfc_fix/   模块源码、生成的修复配置与校验清单
-tools/build_nfc_fix.py             可复现打包脚本
-tools/test_nfc_fix.py              离线单元测试套件（含模拟 Android 环境）
-```
+构建 `syhx_wallet_restore` 与 `wallet-compat.apk` 前，请先从自有设备/合法来源准备以下文件并自行配置签名证书（仓库**不**分发这些文件）：
 
-## 许可与声明
+- 原版 APK / SDK：`com.miui.tsmclient`、`com.xiaomi.account`、`com.mipay.wallet`、`com.miui.nextpay`、`RtMiCloudSDK`、`miuisystem`
+- 原版 vendor 依赖：`mlipayd@1.1`、`libmlipay@1.1.so`
+- 参考 [`tools/build_wallet_restore.py`](tools/build_wallet_restore.py) 与 [`rom-integration/README_ROM集成.md`](rom-integration/README_ROM集成.md) 放置路径与校验摘要
 
-- 本仓库脚本、测试与文档采用 [MIT License](LICENSE)。
-- `baseline/sn100-nfc/` 中的 `libnfc-mtp-SN100.conf` 仅包含公开的 NXP NFC 配置项样本，用于可复现补丁构建与差异核验，不包含任何系统镜像、应用 APK、私钥或个人设备数据。
+离线回归测试脚本位于 [`tools/test_wallet_restore.py`](tools/test_wallet_restore.py) 与 [`tools/test_wallet_optimizations.py`](tools/test_wallet_optimizations.py)。
+
+---
+
+## 验证状态
+
+- `marble_coloros17_nfc_fix` v1.0.0：33 项离线单元测试全部通过；已在 `marble` ColorOS 17 真机完成 23 项只读验收（`RESULT PASS`）；地铁/公交长期稳定性待持续验证。
+- `syhx_wallet_restore` v1.0.5 / 合并 Hook v1.0.3：离线构建与回归测试已通过，历史文档记录了迁移、双卡切换、亮屏/熄屏双击及实体闸机验证边界，详见 [`rom-integration/CHANGELOG.md`](rom-integration/CHANGELOG.md) 与 [`rom-integration/NFC双向验收.md`](rom-integration/NFC双向验收.md)。
+
+---
+
+## 安全与回退提示
+
+- **绝对不要**将卸载智能卡、清除钱包/智能卡数据、移出卡片或退卡当作排查或回退手段，以免损毁公交卡。
+- 涉及开卡、延期、充值与协议确认等操作须由机主本人完成。
+
+## 许可
+
+- 本仓库原创源代码、脚本、配置模板与文档采用 [MIT License](LICENSE)。
+- `baseline/sn100-nfc/` 中的 `libnfc-mtp-SN100.conf` 仅包含公开的 NXP NFC 参数样本，用于可复现补丁构建与差异核验。
 - **作者**：烁云辉霞（shuoYun114）

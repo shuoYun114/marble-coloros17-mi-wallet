@@ -1,0 +1,6 @@
+id=syhx_wallet_restore
+name=小米钱包整合恢复 · 烁云辉霞
+version=1.0.5
+versionCode=6
+author=烁云辉霞
+description=适配已验证的 marble ColorOS 17/API 37；整合原版应用、SDK、eSE 与双击兼容，附只读验收脚本。首次需启用内置 LSPosed 模块，不备份公交卡。

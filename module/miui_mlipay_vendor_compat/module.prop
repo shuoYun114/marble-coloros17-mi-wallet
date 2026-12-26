@@ -1,0 +1,6 @@
+id=miui_mlipay_vendor_compat
+name=MIUI MiPay Vendor Service Compatibility
+version=1.0.0
+versionCode=1
+author=烁云辉霞
+description=Restores the matching marble ROM mlipayd and libmlipay pair through a reversible systemless vendor overlay.

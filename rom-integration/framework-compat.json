@@ -1,0 +1,10 @@
+{
+  "author": "烁云辉霞",
+  "source": "D:\\system\\MiCardCompatFresh\\extracted\\system_ext_a\\framework\\miui-framework.jar",
+  "source_dex_sha256": "f629752d297a3e4ba36134262362f1bd4e298b5ed3df23f172d80adeddb6c427",
+  "patched_dex_sha256": "29d88bf8f4114bc31ce7160ad7e4dd1d7fcda76836976e8a1b32af50e8e0d810",
+  "replacement": {
+    "Llibcore/util/HexEncoding;": "Llibcore/util/HexCompatV2;"
+  },
+  "verified_api_count": 2
+}
